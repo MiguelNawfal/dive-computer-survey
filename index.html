@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dive Computer Usage and User Experience in Scuba Diving</title>
+  <style>
+    :root {
+      --primary: #006c8f;
+      --primary-dark: #004d66;
+      --secondary: #e8f6fa;
+      --text: #1f2933;
+      --muted: #66788a;
+      --border: #d9e2ec;
+      --background: #f5f9fb;
+      --white: #ffffff;
+      --danger: #b42318;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #e8f6fa 0%, #f5f9fb 45%, #ffffff 100%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 32px 18px 56px;
+    }
+
+    header {
+      background: var(--white);
+      border-radius: 18px;
+      padding: 34px;
+      box-shadow: 0 12px 30px rgba(0, 76, 102, 0.12);
+      border-top: 7px solid var(--primary);
+      margin-bottom: 26px;
+    }
+
+    header h1 {
+      margin: 0 0 14px;
+      font-size: 2rem;
+      color: var(--primary-dark);
+      line-height: 1.25;
+    }
+
+    header p {
+      margin: 10px 0;
+      color: var(--text);
+    }
+
+    .note {
+      background: var(--secondary);
+      border-left: 5px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-top: 18px;
+      color: var(--primary-dark);
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    section {
+      background: var(--white);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 8px 22px rgba(15, 52, 67, 0.08);
+      border: 1px solid var(--border);
+    }
+
+    section h2 {
+      margin: 0 0 8px;
+      color: var(--primary-dark);
+      font-size: 1.35rem;
+    }
+
+    .section-description {
+      margin: 0 0 22px;
+      color: var(--muted);
+    }
+
+    .question {
+      margin-bottom: 24px;
+    }
+
+    .question:last-child {
+      margin-bottom: 0;
+    }
+
+    label.question-title,
+    .question-title {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 9px;
+      color: var(--text);
+    }
+
+    .required {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 105px;
+      resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: 3px solid rgba(0, 108, 143, 0.18);
+      border-color: var(--primary);
+    }
+
+    .options {
+      display: grid;
+      gap: 8px;
+    }
+
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      transition: background 0.15s ease;
+    }
+
+    .option:hover {
+      background: #f3f8fa;
+    }
+
+    .option input {
+      margin-top: 5px;
+    }
+
+    .scale-note {
+      display: inline-block;
+      background: #f7fbfc;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.92rem;
+      margin: 4px 0 18px;
+    }
+
+    .scale-question {
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .scale-question:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .scale-row {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(38px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .scale-option {
+      position: relative;
+    }
+
+    .scale-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scale-option span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--primary-dark);
+      transition: all 0.15s ease;
+    }
+
+    .scale-option input:checked + span {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      box-shadow: 0 5px 13px rgba(0, 108, 143, 0.22);
+    }
+
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 7px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: flex-end;
+      background: var(--white);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 8px 22px rgba(15, 52, 67, 0.08);
+      border: 1px solid var(--border);
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 13px 22px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #edf4f7;
+      color: var(--primary-dark);
+    }
+
+    .btn-secondary:hover {
+      background: #dcecf1;
+    }
+
+    .footer-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 640px) {
+      header,
+      section {
+        padding: 22px;
+      }
+
+      header h1 {
+        font-size: 1.55rem;
+      }
+
+      .scale-row {
+        gap: 5px;
+      }
+
+      .scale-option span {
+        min-height: 36px;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Dive Computer Usage and User Experience in Scuba Diving</h1>
+      <p>Hello, my name is Charbel Skayem. I am conducting this questionnaire as part of my final-year project on dive computer usage and user experience in scuba diving environments.</p>
+      <p>The purpose of this study is to understand how divers interact with dive computers, with a focus on usability, mental workload, situational awareness, trust, and possible over-reliance during diving activities.</p>
+      <p>Your participation is completely voluntary. Responses will be treated confidentially and used strictly for academic research purposes. You may enter a first name, nickname, or participant code only to help identify your response in graphs; please do not enter your full name. The survey should take approximately 5–7 minutes to complete.</p>
+      <div class="note">
+        In this survey, the term <strong>dive computer</strong> refers to any wrist-mounted, console-mounted, or watch-style device used to monitor dive information such as depth, dive time, no-decompression limit, ascent rate, safety stops, and alarms.
+      </div>
+    </header>
+
+    <form id="surveyForm">
+      <section>
+        <h2>Section 1: Participant Background and Diving Experience</h2>
+        <p class="section-description">Please provide general information about your diving background. To keep the survey privacy-friendly, do not enter your full name.</p>
+
+        <div class="question">
+          <label class="question-title" for="participantName">1. First name, nickname, or participant code <span class="required">*</span></label>
+          <input type="text" id="participantName" name="First name, nickname, or participant code" placeholder="Example: Charbel, Diver 01, Participant A" required />
+        </div>
+
+        <div class="question">
+          <label class="question-title" for="age">2. Age <span class="required">*</span></label>
+          <input type="number" id="age" name="Age" min="10" max="100" required />
+        </div>
+
+        <div class="question">
+          <span class="question-title">3. Gender <span class="required">*</span></span>
+          <div class="options">
+            <label class="option"><input type="radio" name="Gender" value="Male" required /> Male</label>
+            <label class="option"><input type="radio" name="Gender" value="Female" /> Female</label>
+            <label class="option"><input type="radio" name="Gender" value="Prefer not to say" /> Prefer not to say</label>
+            <label class="option"><input type="radio" name="Gender" value="Other" /> Other</label>
+          </div>
+        </div>
+
+        <div class="question">
+          <span class="question-title">4. Highest scuba diving certification level <span class="required">*</span></span>
+          <div class="options">
+            <label class="option"><input type="radio" name="Highest scuba diving certification level" value="Open Water Diver" required /> Open Water Diver</label>
+            <label class="option"><input type="radio" name="Highest scuba diving certification level" value="Advanced Open Water Diver" /> Advanced Open Water Diver</label>
+            <label class="option"><input type="radio" name="Highest scuba diving certification level" value="Rescue Diver" /> Rescue Diver</label>
+            <label class="option"><input type="radio" name="Highest scuba diving certification level" value="Divemaster" /> Divemaster</label>
+            <label class="option"><input type="radio" name="Highest scuba diving certification level" value="Instructor" /> Instructor</label>
+            <label class="option"><input type="radio" name="Highest scuba diving certification level" value="Technical Diver" /> Technical Diver</label>
+            <label class="option"><input type="radio" name="Highest scuba diving certification level" value="Other" /> Other</label>
+          </div>
+        </div>
+
+        <div class="question">
+          <span class="question-title">5. How many years of scuba diving experience do you have? <span class="required">*</span></span>
+          <div class="options">
+            <label class="option"><input type="radio" name="Years of scuba diving experience" value="Less than 1 year" required /> Less than 1 year</label>
+            <label class="option"><input type="radio" name="Years of scuba diving experience" value="1–2 years" /> 1–2 years</label>
+            <label class="option"><input type="radio" name="Years of scuba diving experience" value="3–5 years" /> 3–5 years</label>
+            <label class="option"><input type="radio" name="Years of scuba diving experience" value="6–10 years" /> 6–10 years</label>
+            <label class="option"><input type="radio" name="Years of scuba diving experience" value="More than 10 years" /> More than 10 years</label>
+          </div>
+        </div>
+
+        <div class="question">
+          <span class="question-title">6. Approximately how many dives have you completed in total? <span class="required">*</span></span>
+          <div class="options">
+            <label class="option"><input type="radio" name="Total dives completed" value="1–10 dives" required /> 1–10 dives</label>
+            <label class="option"><input type="radio" name="Total dives completed" value="11–25 dives" /> 11–25 dives</label>
+            <label class="option"><input type="radio" name="Total dives completed" value="26–50 dives" /> 26–50 dives</label>
+            <label class="option"><input type="radio" name="Total dives completed" value="51–100 dives" /> 51–100 dives</label>
+            <label class="option"><input type="radio" name="Total dives completed" value="More than 100 dives" /> More than 100 dives</label>
+          </div>
+        </div>
+
+        <div class="question">
+          <span class="question-title">7. How many dives have you completed in the last 12 months? <span class="required">*</span></span>
+          <div class="options">
+            <label class="option"><input type="radio" name="Dives completed in the last 12 months" value="0 dives" required /> 0 dives</label>
+            <label class="option"><input type="radio" name="Dives completed in the last 12 months" value="1–5 dives" /> 1–5 dives</label>
+            <label class="option"><input type="radio" name="Dives completed in the last 12 months" value="6–10 dives" /> 6–10 dives</label>
+            <label class="option"><input type="radio" name="Dives completed in the last 12 months" value="11–20 dives" /> 11–20 dives</label>
+            <label class="option"><input type="radio" name="Dives completed in the last 12 months" value="More than 20 dives" /> More than 20 dives</label>
+          </div>
+        </div>
+
+        <div class="question">
+          <span class="question-title">8. What type of diving do you usually practice? <span class="required">*</span></span>
+          <div class="options">
+            <label class="option"><input type="checkbox" name="Type of diving practiced" value="Recreational diving" data-group-required="Type of diving practiced" /> Recreational diving</label>
+            <label class="option"><input type="checkbox" name="Type of diving practiced" value="Technical diving" /> Technical diving</label>
+            <label class="option"><input type="checkbox" name="Type of diving practiced" value="Freediving" /> Freediving</label>
+            <label class="option"><input type="checkbox" name="Type of diving practiced" value="Training dives" /> Training dives</label>
+            <label class="option"><input type="checkbox" name="Type of diving practiced" value="Professional/commercial diving" /> Professional/commercial diving</label>
+            <label class="option"><input type="checkbox" name="Type of diving practiced" value="Other" /> Other</label>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Section 2: Dive Computer Usage</h2>
+        <p class="section-description">This section focuses on how you use your dive computer during dives.</p>
+
+        <div class="question">
+          <span class="question-title">9. Do you use a dive computer during your dives? <span class="required">*</span></span>
+          <div class="options">
+            <label class="option"><input type="radio" name="Dive computer usage frequency" value="Yes, on every dive" required /> Yes, on every dive</label>
+            <label class="option"><input type="radio" name="Dive computer usage frequency" value="Yes, on most dives" /> Yes, on most dives</label>
+            <label class="option"><input type="radio" name="Dive computer usage frequency" value="Sometimes" /> Sometimes</label>
+            <label class="option"><input type="radio" name="Dive computer usage frequency" value="Rarely" /> Rarely</label>
+            <label class="option"><input type="radio" name="Dive computer usage frequency" value="No" /> No</label>
+          </div>
+        </div>
+
+        <div class="question">
+          <label class="question-title" for="brand">10. What brand or model of dive computer do you use most often?</label>
+          <input type="text" id="brand" name="Dive computer brand or model" placeholder="Example: Suunto, Garmin, Shearwater, Mares, Cressi..." />
+        </div>
+
+        <div class="question">
+          <span class="question-title">11. How often do you dive without a dive computer? <span class="required">*</span></span>
+          <div class="options">
+            <label class="option"><input type="radio" name="Frequency of diving without a dive computer" value="Never" required /> Never</label>
+            <label class="option"><input type="radio" name="Frequency of diving without a dive computer" value="Rarely" /> Rarely</label>
+            <label class="option"><input type="radio" name="Frequency of diving without a dive computer" value="Sometimes" /> Sometimes</label>
+            <label class="option"><input type="radio" name="Frequency of diving without a dive computer" value="Often" /> Often</label>
+            <label class="option"><input type="radio" name="Frequency of diving without a dive computer" value="Always" /> Always</label>
+          </div>
+        </div>
+
+        <div class="question">
+          <span class="question-title">12. Which dive computer features do you use most often? <span class="required">*</span></span>
+          <div class="options">
+            <label class="option"><input type="checkbox" name="Frequently used dive computer features" value="Depth monitoring" data-group-required="Frequently used dive computer features" /> Depth monitoring</label>
+            <label class="option"><input type="checkbox" name="Frequently used dive computer features" value="Dive time tracking" /> Dive time tracking</label>
+            <label class="option"><input type="checkbox" name="Frequently used dive computer features" value="No-decompression limit" /> No-decompression limit</label>
+            <label class="option"><input type="checkbox" name="Frequently used dive computer features" value="Ascent rate warning" /> Ascent rate warning</label>
+            <label class="option"><input type="checkbox" name="Frequently used dive computer features" value="Safety stop timer" /> Safety stop timer</label>
+            <label class="option"><input type="checkbox" name="Frequently used dive computer features" value="Decompression information" /> Decompression information</label>
+            <label class="option"><input type="checkbox" name="Frequently used dive computer features" value="Dive log" /> Dive log</label>
+            <label class="option"><input type="checkbox" name="Frequently used dive computer features" value="Compass/navigation" /> Compass/navigation</label>
+            <label class="option"><input type="checkbox" name="Frequently used dive computer features" value="Air integration" /> Air integration</label>
+            <label class="option"><input type="checkbox" name="Frequently used dive computer features" value="Alarms and alerts" /> Alarms and alerts</label>
+            <label class="option"><input type="checkbox" name="Frequently used dive computer features" value="Other" /> Other</label>
+          </div>
+        </div>
+
+        <div class="scale-question">
+          <span class="question-title">13. How confident are you in understanding the information displayed by your dive computer? <span class="required">*</span></span>
+          <div class="scale-row" data-name="Confidence in understanding dive computer information"></div>
+          <div class="scale-labels"><span>1 = Not confident at all</span><span>7 = Extremely confident</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Section 3: Situational Awareness During the Last Dive</h2>
+        <p class="section-description">This section focuses on your most recent dive in which you used a dive computer. Please rate each item based on how you felt during that dive.</p>
+        <span class="scale-note">Scale: 1 = Very low, 7 = Very high</span>
+        <div id="situationalAwareness"></div>
+      </section>
+
+      <section>
+        <h2>Section 4: Over-Reliance on the Dive Computer</h2>
+        <p class="section-description">This section examines whether divers may depend too heavily on their dive computer during a dive. Please rate how much you agree with each statement.</p>
+        <span class="scale-note">Scale: 1 = Strongly disagree, 7 = Strongly agree</span>
+        <div id="overReliance"></div>
+      </section>
+
+      <section>
+        <h2>Section 5: Trust in Automation</h2>
+        <p class="section-description">Instructions: Please write the number that best represents your feelings about the system you just used.</p>
+        <span class="scale-note">Rating Scale: 1 = Not at all, 7 = Extremely</span>
+        <div id="trust"></div>
+      </section>
+
+      <section>
+        <h2>Section 6: Final Feedback</h2>
+        <p class="section-description">Please share any additional feedback about your experience with dive computers.</p>
+
+        <div class="question">
+          <span class="question-title">45. Have you ever experienced confusion or difficulty while using a dive computer underwater? <span class="required">*</span></span>
+          <div class="options">
+            <label class="option"><input type="radio" name="Experienced confusion or difficulty underwater" value="Yes" required /> Yes</label>
+            <label class="option"><input type="radio" name="Experienced confusion or difficulty underwater" value="No" /> No</label>
+            <label class="option"><input type="radio" name="Experienced confusion or difficulty underwater" value="Not sure" /> Not sure</label>
+          </div>
+        </div>
+
+        <div class="question">
+          <label class="question-title" for="difficultyExplanation">46. If yes, please briefly explain what happened.</label>
+          <textarea id="difficultyExplanation" name="Explanation of confusion or difficulty"></textarea>
+        </div>
+
+        <div class="question">
+          <span class="question-title">47. What difficulties do you think divers commonly face when using dive computers?</span>
+          <div class="options">
+            <label class="option"><input type="checkbox" name="Common difficulties using dive computers" value="Small screen size" /> Small screen size</label>
+            <label class="option"><input type="checkbox" name="Common difficulties using dive computers" value="Hard-to-read display underwater" /> Hard-to-read display underwater</label>
+            <label class="option"><input type="checkbox" name="Common difficulties using dive computers" value="Complicated menu system" /> Complicated menu system</label>
+            <label class="option"><input type="checkbox" name="Common difficulties using dive computers" value="Confusing alarms or warnings" /> Confusing alarms or warnings</label>
+            <label class="option"><input type="checkbox" name="Common difficulties using dive computers" value="Difficulty pressing buttons underwater" /> Difficulty pressing buttons underwater</label>
+            <label class="option"><input type="checkbox" name="Common difficulties using dive computers" value="Battery concerns" /> Battery concerns</label>
+            <label class="option"><input type="checkbox" name="Common difficulties using dive computers" value="Too much information displayed at once" /> Too much information displayed at once</label>
+            <label class="option"><input type="checkbox" name="Common difficulties using dive computers" value="Lack of training or familiarity" /> Lack of training or familiarity</label>
+            <label class="option"><input type="checkbox" name="Common difficulties using dive computers" value="Other" /> Other</label>
+          </div>
+        </div>
+
+        <div class="question">
+          <label class="question-title" for="futureImprovements">48. What improvements would you like to see in future dive computers?</label>
+          <textarea id="futureImprovements" name="Suggested improvements for future dive computers"></textarea>
+        </div>
+
+        <div class="question">
+          <span class="question-title">49. Do you think dive computers improve diver safety? <span class="required">*</span></span>
+          <div class="options">
+            <label class="option"><input type="radio" name="Dive computers improve diver safety" value="Yes" required /> Yes</label>
+            <label class="option"><input type="radio" name="Dive computers improve diver safety" value="No" /> No</label>
+            <label class="option"><input type="radio" name="Dive computers improve diver safety" value="Not sure" /> Not sure</label>
+          </div>
+        </div>
+
+        <div class="question">
+          <label class="question-title" for="additionalComments">50. Please add any additional comments about your experience with dive computers.</label>
+          <textarea id="additionalComments" name="Additional comments"></textarea>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="reset" class="btn-secondary">Clear Form</button>
+        <button type="button" class="btn-secondary" id="downloadBtn">Download Responses</button>
+        <button type="submit" class="btn-primary">Submit Survey</button>
+      </div>
+    </form>
+
+    <p class="footer-note">This academic survey does not ask for full names or passwords. Any first name, nickname, or participant code entered should only be used to identify responses in charts and should not be used to identify participants personally.</p>
+  </div>
+
+  <script>
+    const GOOGLE_SHEETS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbytY-y3GFc72sKFbjSRZDN6iYMPOVhgHNy2PJuW55Cbm6kDUF8Q56KNC9AqgEgt67ZKnQ/exec';
+
+    const situationalAwarenessItems = [
+      '14. Instability of the diving situation',
+      '15. Complexity of the diving situation',
+      '16. Variability or unpredictability of the diving situation',
+      '17. Level of alertness required during the dive',
+      '18. Spare mental capacity available during the dive',
+      '19. Concentration of attention required during the dive',
+      '20. Need to divide attention between multiple tasks',
+      '21. Amount of information that had to be processed',
+      '22. Quality and clarity of the information available',
+      '23. Familiarity with the diving situation'
+    ];
+
+    const overRelianceItems = [
+      '24. I relied on my dive computer more than my own judgment during the dive.',
+      '25. I trusted the dive computer even when my own observations suggested otherwise.',
+      '26. I felt overwhelmed when interpreting dive information such as depth, no-decompression limit, dive time, or ascent rate.',
+      '27. I checked my dive computer before checking the surrounding underwater environment.',
+      '28. I felt uncomfortable making decisions without looking at the dive computer.',
+      '29. I relied less on manual diving skills because the dive computer was available.',
+      '30. I believed the dive computer would warn me before any important problem occurred.',
+      '31. I assumed the computer’s information was always correct.',
+      '32. I would continue the dive mainly based on the computer, even if something felt wrong.'
+    ];
+
+    const trustItems = [
+      '33. The system is deceptive.',
+      '34. The system behaves in an underhanded manner.',
+      '35. I am suspicious of the system’s intent, action, or outputs.',
+      '36. I am wary of the system.',
+      '37. The system’s actions will have a harmful or injurious outcome.',
+      '38. I am confident in the system.',
+      '39. The system provides security.',
+      '40. The system has integrity.',
+      '41. The system is dependable.',
+      '42. The system is reliable.',
+      '43. I can trust the system.',
+      '44. I am familiar with the system.'
+    ];
+
+    function createScale(name, required = true) {
+      const row = document.createElement('div');
+      row.className = 'scale-row';
+      for (let i = 1; i <= 7; i++) {
+        const label = document.createElement('label');
+        label.className = 'scale-option';
+        label.innerHTML = `
+          <input type="radio" name="${name}" value="${i}" ${required ? 'required' : ''} />
+          <span>${i}</span>
+        `;
+        row.appendChild(label);
+      }
+      return row;
+    }
+
+    function createScaleQuestion(item, lowLabel, highLabel) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'scale-question';
+      wrapper.innerHTML = `<span class="question-title">${item} <span class="required">*</span></span>`;
+      wrapper.appendChild(createScale(item));
+      const labels = document.createElement('div');
+      labels.className = 'scale-labels';
+      labels.innerHTML = `<span>1 = ${lowLabel}</span><span>7 = ${highLabel}</span>`;
+      wrapper.appendChild(labels);
+      return wrapper;
+    }
+
+    document.querySelectorAll('.scale-row[data-name]').forEach(row => {
+      const name = row.dataset.name;
+      row.replaceWith(createScale(name));
+    });
+
+    const situationalAwareness = document.getElementById('situationalAwareness');
+    situationalAwarenessItems.forEach(item => {
+      situationalAwareness.appendChild(createScaleQuestion(item, 'Very low', 'Very high'));
+    });
+
+    const overReliance = document.getElementById('overReliance');
+    overRelianceItems.forEach(item => {
+      overReliance.appendChild(createScaleQuestion(item, 'Strongly disagree', 'Strongly agree'));
+    });
+
+    const trust = document.getElementById('trust');
+    trustItems.forEach(item => {
+      trust.appendChild(createScaleQuestion(item, 'Not at all', 'Extremely'));
+    });
+
+    function getFormData() {
+      const form = document.getElementById('surveyForm');
+      const data = new FormData(form);
+      const grouped = {};
+
+      for (const [key, value] of data.entries()) {
+        if (grouped[key]) {
+          grouped[key] = Array.isArray(grouped[key]) ? [...grouped[key], value] : [grouped[key], value];
+        } else {
+          grouped[key] = value;
+        }
+      }
+
+      return grouped;
+    }
+
+    function downloadJSON(data) {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'dive-computer-survey-response.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    async function submitToGoogleSheets(data) {
+      if (!GOOGLE_SHEETS_WEB_APP_URL || GOOGLE_SHEETS_WEB_APP_URL.includes('PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE')) {
+        throw new Error('Google Sheets endpoint is not set yet. Paste your Google Apps Script web app URL into GOOGLE_SHEETS_WEB_APP_URL.');
+      }
+
+      await fetch(GOOGLE_SHEETS_WEB_APP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify(data)
+      });
+    }
+
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      const form = document.getElementById('surveyForm');
+      const checkboxGroupsValid = validateRequiredCheckboxGroups();
+      if (!checkboxGroupsValid || !form.reportValidity()) return;
+      downloadJSON(getFormData());
+    });
+
+    const requiredCheckboxGroups = [
+      'Type of diving practiced',
+      'Frequently used dive computer features'
+    ];
+
+    function validateCheckboxGroup(groupName) {
+      const checkboxes = document.querySelectorAll(`input[name="${groupName}"]`);
+      const checked = Array.from(checkboxes).some(checkbox => checkbox.checked);
+      checkboxes.forEach(checkbox => {
+        checkbox.setCustomValidity(checked ? '' : 'Please select at least one option.');
+      });
+      return checked;
+    }
+
+    function validateRequiredCheckboxGroups() {
+      return requiredCheckboxGroups.every(groupName => validateCheckboxGroup(groupName));
+    }
+
+    requiredCheckboxGroups.forEach(groupName => {
+      document.querySelectorAll(`input[name="${groupName}"]`).forEach(groupCheckbox => {
+        groupCheckbox.addEventListener('change', () => validateCheckboxGroup(groupName));
+      });
+    });
+
+    document.getElementById('surveyForm').addEventListener('submit', async event => {
+      const form = event.currentTarget;
+      const checkboxGroupsValid = validateRequiredCheckboxGroups();
+      if (!checkboxGroupsValid || !form.reportValidity()) {
+        event.preventDefault();
+        return;
+      }
+
+      event.preventDefault();
+
+      const submitButton = form.querySelector('.btn-primary');
+      const originalButtonText = submitButton.textContent;
+      submitButton.disabled = true;
+      submitButton.textContent = 'Submitting...';
+
+      try {
+        const responseData = getFormData();
+        await submitToGoogleSheets(responseData);
+        alert('Thank you. Your response has been submitted successfully.');
+        form.reset();
+      } catch (error) {
+        console.error('Submission error:', error);
+        alert(error.message || 'There was a problem submitting your response. Please try again or use the Download Responses button as a backup.');
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = originalButtonText;
+      }
+    });
+  </script>
+</body>
+</html>
